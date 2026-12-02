@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WurstWerk Menu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Printable menu, US Letter. Prices match public/menu.json — update both together. */
+  @page { size: 8.5in 11in; margin: 0; }
+  :root {
+    --ink: #121110; --ink-2: #1c1a18; --cream: #EFE3C8; --brass: #B98F55;
+    --neon: #FF2A1F; --red: #9E1B16; --muted: #b3a68d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page {
+    width: 8.5in; height: 11in; overflow: hidden; position: relative;
+    padding: 0.32in 0.6in 0.36in;
+    display: flex; flex-direction: column; align-items: center;
+    color: var(--cream); font-family: "Work Sans", sans-serif;
+    background:
+      radial-gradient(5.5in 3.2in at 50% 1.9in, rgba(255,42,31,.20), transparent 70%),
+      radial-gradient(6in 2.6in at 50% 9.4in, rgba(255,42,31,.12), transparent 70%),
+      var(--ink);
+  }
+  .frame { position: absolute; inset: 0.2in; border: 1.5pt solid var(--brass); border-radius: 0.18in; pointer-events: none; }
+  .frame::after { content: ""; position: absolute; inset: 0.06in; border: 0.75pt solid rgba(255,42,31,.55); border-radius: 0.13in; }
+
+  .logo { width: 4.9in; height: auto; display: block; margin-top: 0.02in;
+    -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 78%, transparent 100%);
+            mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 78%, transparent 100%); }
+
+  .kicker {
+    display: flex; align-items: center; gap: 0.18in; width: 100%; margin: 0.04in 0 0;
+    font: 30pt/1 "Bebas Neue", sans-serif; letter-spacing: .14em; color: var(--brass);
+  }
+  .kicker::before, .kicker::after { content: ""; flex: 1; height: 1.25pt; background: linear-gradient(90deg, transparent, var(--brass)); }
+  .kicker::after { background: linear-gradient(270deg, transparent, var(--brass)); }
+
+  .cat { width: 100%; margin-top: 0.06in; }
+  .cat h2 {
+    font: 21pt/1 "Bebas Neue", sans-serif; letter-spacing: .12em; color: var(--neon); margin: 0 0 0.06in;
+    text-shadow: 0 0 6pt rgba(255,42,31,.6);
+  }
+  .item { padding: 0.08in 0 0.1in; border-bottom: 0.75pt dashed rgba(239,227,200,.22); }
+  .item:last-child { border-bottom: 0; }
+  .item .top { display: flex; align-items: baseline; gap: 0.12in; }
+  .item h3 { margin: 0; font: 700 17pt/1.15 "Work Sans", sans-serif; }
+  .item .dots { flex: 1; border-bottom: 1.5pt dotted rgba(185,143,85,.6); transform: translateY(-4pt); }
+  .item .price { font: 26pt/1 "Bebas Neue", sans-serif; color: var(--brass); letter-spacing: .03em; }
+  .item p { margin: 0.03in 0 0; color: var(--muted); font-size: 12pt; line-height: 1.4; }
+
+  .order {
+    margin-top: auto; width: 100%;
+    display: grid; grid-template-columns: 2.05in 1fr; gap: 0.3in; align-items: center;
+    padding: 0.2in 0.24in; border-radius: 0.16in;
+    background: linear-gradient(135deg, rgba(158,27,22,.45), rgba(28,26,24,.9));
+    border: 1.5pt solid var(--neon); box-shadow: 0 0 14pt rgba(255,42,31,.35);
+  }
+  .qr { width: 2.05in; height: 2.05in; background: var(--cream); border-radius: 0.1in; padding: 0.06in; border: 2pt solid var(--brass); }
+  .qr img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+  .order h2 {
+    margin: 0; font: 48pt/0.9 "Bebas Neue", sans-serif; letter-spacing: .03em; color: #fff;
+    text-shadow: 0 0 4pt rgba(255,42,31,.9), 0 0 14pt rgba(255,42,31,.6);
+  }
+  .order p { margin: 0.1in 0 0; font-size: 13pt; line-height: 1.4; }
+  .order .url { margin-top: 0.1in; font: 700 15pt "Work Sans", sans-serif; color: var(--brass); letter-spacing: .02em; }
+  .order .steps { margin: 0.08in 0 0; padding: 0; list-style: none; font-size: 11.5pt; color: var(--muted); }
+  .order .steps li::before { content: "▸ "; color: var(--neon); }
+
+  .foot { width: 100%; display: flex; justify-content: space-between; margin-top: 0.16in; font-size: 10pt; color: var(--muted); letter-spacing: .02em; }
+  .foot strong { color: var(--cream); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="frame"></div>
+  <img class="logo" src="../public/img/emblem.png" alt="WurstWerk — German Style Sausage">
+
+  <div class="kicker">The Menu</div>
+
+  <section class="cat">
+    <h2>Sausages</h2>
+    <div class="item">
+      <div class="top"><h3>Classic Bratwurst</h3><span class="dots"></span><span class="price">$10</span></div>
+      <p>Berkshire pork bratwurst, poppyseed bun, rotkohl, spicy mustard.</p>
+    </div>
+    <div class="item">
+      <div class="top"><h3>Currywurst</h3><span class="dots"></span><span class="price">$12</span></div>
+      <p>Berkshire pork currywurst, poppyseed bun, curry ketchup, pepper relish.</p>
+    </div>
+  </section>
+
+  <section class="cat">
+    <h2>Sides</h2>
+    <div class="item">
+      <div class="top"><h3>German Potato Salad</h3><span class="dots"></span><span class="price">$4</span></div>
+      <p>Crispy potatoes, bacon mustard vinaigrette, chives.</p>
+    </div>
+  </section>
+
+  <section class="order">
+    <div class="qr"><img src="qr-order.png" alt="QR code to order at wurstwerk.party"></div>
+    <div>
+      <h2>Scan to Order</h2>
+      <p>Skip the line — order and pay right from your phone.</p>
+      <ul class="steps">
+        <li>Point your camera at the code</li>
+        <li>Pick your sausage &amp; pay by card</li>
+        <li>Grab it here when it's ready</li>
+      </ul>
+      <div class="url">wurstwerk.party</div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <span>Prices plus 8.25% sales tax</span>
+    <span>Book us for your event · <strong>events@wurstwerk.party</strong></span>
+  </div>
+</div>
+</body>
+</html>
