@@ -14,7 +14,10 @@ The code lives on GitHub. A Cloudflare **Worker** named `wurstwerk` (Workers Bui
 | `public/img/` | Logos (emblem, neon badge, butcher badge, favicon) |
 | `worker.js` | Worker entry: sends `/api/*` to the payment code, everything else to `public/` |
 | `functions/api/config.js` | Tells the page whether Square payments are switched on |
-| `functions/api/pay.js` | Charges the card through Square; prices the cart from `public/menu.json` |
+| `functions/api/pay.js` | Charges the card through Square; prices the cart from `public/menu.json`; holds stock before charging |
+| `functions/api/stock.js` | Stock counts: read by the order page, set from `admin.html` |
+| `functions/inventory.js` | The live stock counts (a Cloudflare Durable Object) |
+| `public/admin.html` | Password-protected page for setting stock counts (wurstwerk.party/admin) |
 | `wrangler.jsonc` | Worker config: name, custom domains, static files folder |
 
 Only the `public/` folder is published as website files. No build step.
@@ -72,6 +75,18 @@ After each successful card payment, the Worker sends the total, items, customer 
    - `TELEGRAM_CHAT_ID` — your Id number
 5. Deploy, then place a real order to test.
 
+## Stock counts
+
+Open **https://wurstwerk.party/admin** on your phone, sign in with the admin password, and set how many of each item you have. Every item starts as **Unlimited** (not tracked) until you give it a number.
+
+- Each paid card order takes its items off the count. At 0 the menu shows **Sold out** and the item can't be added; at 5 or fewer it shows "Only N left".
+- Stock is held before the card is charged and given back if the payment fails, so two people can never both buy the last one.
+- The Telegram alert for each order lists what's left of the items in it ("SOLD OUT" when one hits 0).
+- The admin page and the order page refresh the counts on their own every 20–30 seconds.
+- Email-ordering mode (Square off) doesn't change the counts.
+
+Setup (once): Cloudflare → wurstwerk → Settings → Variables and Secrets → Add `ADMIN_PASSWORD` as a **Secret** (pick a strong password), then Deploy. The counts themselves live in a Durable Object declared in `wrangler.jsonc` — nothing to set up in the dashboard.
+
 ## How orders work
 
 **With Square on:** the customer pays by card in the cart. The Worker re-prices the cart from `public/menu.json`, creates an itemized Square **order** with sales tax, and charges exactly the order total — so tax appears in Square's sales-tax reports and receipts list each item. The payment's note in your Square dashboard holds everything for the pickup: items, name, phone and notes.
@@ -84,4 +99,4 @@ After each successful card payment, the Worker sends the total, items, customer 
 npx wrangler dev
 ```
 
-Put test values in a `.dev.vars` file (git-ignored) using the same four names. Optionally set `SQUARE_API_BASE` / `TELEGRAM_API_BASE` to point at local mock APIs.
+Put test values in a `.dev.vars` file (git-ignored) using the same four names, plus `ADMIN_PASSWORD`. Optionally set `SQUARE_API_BASE` / `TELEGRAM_API_BASE` to point at local mock APIs.

@@ -92,6 +92,11 @@
   .qty button { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--neon); background: transparent; color: var(--cream); font-size: 20px; font-weight: 700; cursor: pointer; line-height: 1; }
   .qty button:hover { background: var(--red); box-shadow: 0 0 12px rgba(255,42,31,.5); }
   .qty output { min-width: 20px; text-align: center; font-weight: 700; }
+  .qty button:disabled { opacity: .3; cursor: not-allowed; background: transparent; box-shadow: none; }
+  .stock-note { display: inline-block; margin-top: 6px; font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--brass); }
+  .stock-note:empty { display: none; }
+  .item.sold-out { opacity: .55; }
+  .item.sold-out .stock-note { color: var(--neon); }
 
   .cart { position: sticky; top: 88px; background: var(--cream); color: var(--ink); border-radius: var(--radius); padding: 22px; border: 3px solid var(--brass); box-shadow: 0 0 0 1px var(--red), 0 20px 50px rgba(0,0,0,.5); }
   .cart h3 { font-family: "Bebas Neue"; font-size: 34px; margin: 0 0 10px; letter-spacing: .05em; color: var(--red); }
@@ -282,7 +287,7 @@ function renderMenu() {
       <h3>${c.cat}</h3>
       ${c.items.map(i => `
         <div class="item">
-          <div><h4>${i.name}<small>${money(i.price)}</small></h4><p>${i.desc}</p></div>
+          <div><h4>${i.name}<small>${money(i.price)}</small></h4><p>${i.desc}</p><span class="stock-note" id="s-${i.id}"></span></div>
           <div class="qty">
             <button type="button" aria-label="Remove one ${i.name}" data-id="${i.id}" data-d="-1">−</button>
             <output id="q-${i.id}">0</output>
@@ -296,10 +301,33 @@ $("menu").addEventListener("click", e => {
   const b = e.target.closest("button[data-id]");
   if (!b) return;
   const id = b.dataset.id;
-  cart[id] = Math.max(0, (cart[id] || 0) + Number(b.dataset.d));
+  cart[id] = Math.min(Math.max(0, (cart[id] || 0) + Number(b.dataset.d)), left(id));
   if (!cart[id]) delete cart[id];
   renderCart();
 });
+
+// Live stock from /api/stock: { itemId: count }. Items not listed are unlimited.
+let STOCK = {};
+const left = id => typeof STOCK[id] === "number" ? STOCK[id] : Infinity;
+let ordered = false;   // stop updating the menu once an order has been placed
+function applyStock(stock) {
+  STOCK = stock || {};
+  let trimmed = false;
+  allItems.forEach(i => {
+    if (cart[i.id] > left(i.id)) {
+      trimmed = true;
+      if (left(i.id) > 0) cart[i.id] = left(i.id); else delete cart[i.id];
+    }
+  });
+  renderCart();
+  return trimmed;
+}
+const loadStock = () => fetch("/api/stock", { cache: "no-store" })
+  .then(r => r.ok ? r.json() : null)
+  .then(d => {
+    if (d && !ordered && applyStock(d.stock)) toast("Heads up — some items are running out, so we updated your order to what's left.", true);
+  })
+  .catch(() => {});
 
 // Cart totals in cents; tax is rounded per line, the way Square calculates it on the order
 function totals() {
@@ -320,7 +348,11 @@ function renderCart() {
   allItems.forEach(i => {
     const q = $("q-" + i.id);
     q.textContent = cart[i.id] || 0;
-    q.closest(".item").classList.toggle("in-cart", !!cart[i.id]);
+    const row = q.closest(".item"), n = left(i.id);
+    row.classList.toggle("in-cart", !!cart[i.id]);
+    row.classList.toggle("sold-out", n <= 0);
+    $("s-" + i.id).textContent = n <= 0 ? "Sold out" : n <= 5 ? `Only ${n} left` : "";
+    if (!ordered) row.querySelector('[data-d="1"]').disabled = (cart[i.id] || 0) >= n;
   });
   $("cart-list").innerHTML = rows.length ? rows.join("") : '<li class="empty">Nothing yet — add some sausage!</li>';
   $("cart-sub").textContent = money(t.sub / 100);
@@ -418,8 +450,10 @@ async function payWithCard(form, f) {
       }),
     });
     const data = await res.json().catch(() => ({}));
+    if (data.stock) applyStock(data.stock);   // something sold out — cart is trimmed to what's left
     if (!res.ok || !data.ok) throw new Error(data.error || "Payment didn't go through. Please try again.");
 
+    ordered = true;
     const lines = orderLines().map(l => `<li>${l}</li>`).join("");
     form.innerHTML = `
       <div class="done">
@@ -454,6 +488,8 @@ fetch("menu.json", { cache: "no-cache" })
     renderMenu();
     renderCart();
     setupPayments();
+    loadStock();
+    setInterval(loadStock, 30000);
   })
   .catch(() => { $("menu").innerHTML = "<p>Menu couldn't load — please refresh.</p>"; });
 

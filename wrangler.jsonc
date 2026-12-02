@@ -17,5 +17,10 @@
   "preview_urls": true,
   // Keep the Square variables set in the Cloudflare dashboard across deploys
   "keep_vars": true,
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Live stock counts (functions/inventory.js)
+  "durable_objects": {
+    "bindings": [{ "name": "INVENTORY", "class_name": "Inventory" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Inventory"] }]
 }

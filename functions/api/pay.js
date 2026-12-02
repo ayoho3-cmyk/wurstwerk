@@ -1,6 +1,7 @@
 // POST /api/pay — creates an itemized Square order (with sales tax) and charges the card for it.
 // Prices and the tax rate always come from public/menu.json, never from the browser.
 import menu from "../../public/menu.json";
+import { inventory } from "../inventory.js";
 
 const ITEMS = Object.fromEntries(menu.categories.flatMap(c => c.items).map(i => [i.id, i]));
 const TAX_RATE = Number(menu.taxRate) || 0;            // percent, e.g. 8.25
@@ -50,6 +51,7 @@ export async function onRequestPost({ request, env, waitUntil = () => {} }) {
   // Build line items from the server-side menu
   const lineItems = [];
   const lines = [];
+  const qtys = {};
   for (const [id, qty] of Object.entries(items || {})) {
     const item = ITEMS[id];
     const q = Number(qty);
@@ -63,6 +65,7 @@ export async function onRequestPost({ request, env, waitUntil = () => {} }) {
       base_price_money: { amount: Math.round(item.price * 100), currency: "USD" },
     });
     lines.push(`${q}x ${item.name}`);
+    qtys[id] = q;
   }
   if (!lineItems.length) return json({ error: "Your cart is empty." }, 400);
 
@@ -82,6 +85,25 @@ export async function onRequestPost({ request, env, waitUntil = () => {} }) {
     notes && `Notes: ${notes}`,
   ].filter(Boolean).join(" | ").slice(0, 500);
 
+  // Hold the stock before charging; it's given back below if the payment doesn't go through
+  const inv = inventory(env);
+  let held = false, stockLeft = null;
+  if (inv) {
+    const r = await inv.reserve(qtys);
+    if (!r.ok) {
+      const msg = r.short.map(({ id, left }) =>
+        left > 0 ? `only ${left} ${ITEMS[id].name} left` : `${ITEMS[id].name} is sold out`).join(", ");
+      return json({ error: `Sorry — ${msg}. Please update your order.`, stock: r.stock }, 409);
+    }
+    held = true;
+    stockLeft = r.stock;
+  }
+  const giveBack = async () => {
+    if (!held) return;
+    held = false;
+    try { await inv.release(qtys); } catch (err) { console.log("Stock release failed", String(err)); }
+  };
+
   const host = env.SQUARE_API_BASE                        // local testing only
     || (env.SQUARE_ENV === "production" ? "https://connect.squareup.com" : "https://connect.squareupsandbox.com");
   const reference = `WW-${idempotencyKey.slice(0, 8)}`;
@@ -99,7 +121,8 @@ export async function onRequestPost({ request, env, waitUntil = () => {} }) {
     return { res, data: await res.json().catch(() => ({})) };
   };
 
-  const fail = (step, res, data) => {
+  const fail = async (step, res, data) => {
+    await giveBack();
     const err = data.errors?.[0];
     console.log(`Square ${step} failed`, res.status, err?.category, err?.code);
     if (res.status === 401) {
@@ -149,9 +172,15 @@ export async function onRequestPost({ request, env, waitUntil = () => {} }) {
     const p = await square("/v2/payments", payment);
     if (!p.res.ok || p.data.payment?.status !== "COMPLETED") return fail("payment", p.res, p.data);
 
+    held = false;   // sold — keep the stock taken
+
+    // Stock left for what was just ordered, e.g. "Classic Bratwurst: 12 left" / "Currywurst: SOLD OUT"
+    const stockLines = stockLeft ? Object.keys(qtys).filter(id => typeof stockLeft[id] === "number")
+      .map(id => `${ITEMS[id].name}: ${stockLeft[id] > 0 ? `${stockLeft[id]} left` : "SOLD OUT"}`) : [];
     waitUntil(notifyOwner(env, {
       title: `New WurstWerk order $${(total / 100).toFixed(2)}`,
-      message: [lines.join("\n"), `${name} · ${phone}`, notes && `Notes: ${notes}`, reference].filter(Boolean).join("\n"),
+      message: [lines.join("\n"), `${name} · ${phone}`, notes && `Notes: ${notes}`, reference,
+        stockLines.length && `\nStock:\n${stockLines.join("\n")}`].filter(Boolean).join("\n"),
     }));
 
     return json({
@@ -162,6 +191,7 @@ export async function onRequestPost({ request, env, waitUntil = () => {} }) {
       receiptUrl: p.data.payment.receipt_url || null,
     });
   } catch {
+    await giveBack();
     return json({ error: "Couldn't reach the payment processor. Please try again." }, 502);
   }
 }
