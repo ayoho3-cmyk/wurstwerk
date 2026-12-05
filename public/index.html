@@ -88,6 +88,7 @@
   .item h4 { margin: 0; font-size: 18px; }
   .item h4 small { color: var(--brass); font-weight: 700; margin-left: 8px; font-size: 16px; }
   .item p { margin: 4px 0 0; color: var(--muted); font-size: 14.5px; }
+  .item p.allergen { margin-top: 3px; font-size: 12px; font-style: italic; opacity: .85; }
   .qty { display: flex; align-items: center; gap: 8px; }
   .qty button { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--neon); background: transparent; color: var(--cream); font-size: 20px; font-weight: 700; cursor: pointer; line-height: 1; }
   .qty button:hover { background: var(--red); box-shadow: 0 0 12px rgba(255,42,31,.5); }
@@ -217,7 +218,7 @@
             <label for="f-email">Email</label>
             <input id="f-email" name="email" type="email" autocomplete="email">
             <label for="f-notes">Notes</label>
-            <textarea id="f-notes" name="notes" placeholder="Allergies, extra sauerkraut, etc."></textarea>
+            <textarea id="f-notes" name="notes" placeholder="Allergies, extra rotkohl, etc."></textarea>
             <div id="pay-block" hidden>
               <label>Card</label>
               <div id="card-container"></div>
@@ -287,7 +288,7 @@ function renderMenu() {
       <h3>${c.cat}</h3>
       ${c.items.map(i => `
         <div class="item">
-          <div><h4>${i.name}<small>${money(i.price)}</small></h4><p>${i.desc}</p><span class="stock-note" id="s-${i.id}"></span></div>
+          <div><h4>${i.name}<small>${money(i.price)}</small></h4><p>${i.desc}</p>${i.allergens ? `<p class="allergen">* ${i.allergens}</p>` : ""}<span class="stock-note" id="s-${i.id}"></span></div>
           <div class="qty">
             <button type="button" aria-label="Remove one ${i.name}" data-id="${i.id}" data-d="-1">−</button>
             <output id="q-${i.id}">0</output>
