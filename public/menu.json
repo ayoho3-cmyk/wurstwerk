@@ -27,7 +27,8 @@
           "id": "kart",
           "name": "German Potato Salad",
           "price": 4,
-          "desc": "Crispy potatoes, bacon mustard vinaigrette, chives."
+          "desc": "Crispy potatoes, bacon mustard vinaigrette, chives.",
+          "allergens": "Contains shallot and garlic"
         }
       ]
     }

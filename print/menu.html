@@ -28,7 +28,7 @@
   .frame { position: absolute; inset: 0.2in; border: 1.5pt solid var(--brass); border-radius: 0.18in; pointer-events: none; }
   .frame::after { content: ""; position: absolute; inset: 0.06in; border: 0.75pt solid rgba(255,42,31,.55); border-radius: 0.13in; }
 
-  .logo { width: 4.9in; height: auto; display: block; margin-top: 0.02in;
+  .logo { width: 4.05in; height: auto; display: block; margin-top: 0.02in;
     -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 78%, transparent 100%);
             mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 78%, transparent 100%); }
 
@@ -51,15 +51,16 @@
   .item .dots { flex: 1; border-bottom: 1.5pt dotted rgba(185,143,85,.6); transform: translateY(-4pt); }
   .item .price { font: 26pt/1 "Bebas Neue", sans-serif; color: var(--brass); letter-spacing: .03em; }
   .item p { margin: 0.03in 0 0; color: var(--muted); font-size: 12pt; line-height: 1.4; }
+  .item p.allergen { margin-top: 0.01in; font-size: 9.5pt; font-style: italic; opacity: .85; }
 
   .order {
     margin-top: auto; width: 100%;
-    display: grid; grid-template-columns: 2.05in 1fr; gap: 0.3in; align-items: center;
+    display: grid; grid-template-columns: 1.9in 1fr; gap: 0.3in; align-items: center;
     padding: 0.2in 0.24in; border-radius: 0.16in;
     background: linear-gradient(135deg, rgba(158,27,22,.45), rgba(28,26,24,.9));
     border: 1.5pt solid var(--neon); box-shadow: 0 0 14pt rgba(255,42,31,.35);
   }
-  .qr { width: 2.05in; height: 2.05in; background: var(--cream); border-radius: 0.1in; padding: 0.06in; border: 2pt solid var(--brass); }
+  .qr { width: 1.9in; height: 1.9in; background: var(--cream); border-radius: 0.1in; padding: 0.06in; border: 2pt solid var(--brass); }
   .qr img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
   .order h2 {
     margin: 0; font: 48pt/0.9 "Bebas Neue", sans-serif; letter-spacing: .03em; color: #fff;
@@ -70,7 +71,7 @@
   .order .steps { margin: 0.08in 0 0; padding: 0; list-style: none; font-size: 11.5pt; color: var(--muted); }
   .order .steps li::before { content: "▸ "; color: var(--neon); }
 
-  .foot { width: 100%; display: flex; justify-content: space-between; margin-top: 0.16in; font-size: 10pt; color: var(--muted); letter-spacing: .02em; }
+  .foot { width: 100%; display: flex; justify-content: space-between; margin-top: 0.12in; font-size: 10pt; color: var(--muted); letter-spacing: .02em; }
   .foot strong { color: var(--cream); }
 </style>
 </head>
@@ -86,10 +87,12 @@
     <div class="item">
       <div class="top"><h3>Classic Bratwurst</h3><span class="dots"></span><span class="price">$10</span></div>
       <p>Berkshire pork bratwurst, poppyseed bun, rotkohl, spicy mustard.</p>
+      <p class="allergen">* Contains dairy and eggs</p>
     </div>
     <div class="item">
       <div class="top"><h3>Currywurst</h3><span class="dots"></span><span class="price">$12</span></div>
       <p>Berkshire pork currywurst, poppyseed bun, curry ketchup, pepper relish.</p>
+      <p class="allergen">* Contains dairy</p>
     </div>
   </section>
 
@@ -98,6 +101,7 @@
     <div class="item">
       <div class="top"><h3>German Potato Salad</h3><span class="dots"></span><span class="price">$4</span></div>
       <p>Crispy potatoes, bacon mustard vinaigrette, chives.</p>
+      <p class="allergen">* Contains shallot and garlic</p>
     </div>
   </section>
 
