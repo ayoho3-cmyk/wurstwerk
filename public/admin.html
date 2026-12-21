@@ -53,7 +53,7 @@
 <body>
 <main>
   <h1>Stock Counts</h1>
-  <p class="sub">Set how many of each item you have. At 0, customers see "Sold out" and can't order it.</p>
+  <p class="sub">Set how many 4-packs of each you have. At 0, customers see "Sold out" and can't order it.</p>
 
   <form id="login">
     <label for="pw">Admin password</label>
@@ -98,7 +98,7 @@ function render() {
       <div class="item${tracked && n <= 0 ? " out" : ""}" data-id="${i.id}">
         <div class="item-head">
           <h2>${i.name}</h2>
-          <span class="now">${tracked ? (n > 0 ? `<strong>${n}</strong> left` : "<strong>SOLD OUT</strong>") : "Unlimited"}</span>
+          <span class="now">${tracked ? (n > 0 ? `<strong>${n}</strong> ${n === 1 ? "pack" : "packs"} left` : "<strong>SOLD OUT</strong>") : "Unlimited"}</span>
         </div>
         <div class="row">
           <button type="button" data-step="-1" aria-label="One fewer ${i.name}">−</button>
