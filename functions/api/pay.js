@@ -73,13 +73,20 @@ export async function onRequestPost({ request, env, waitUntil = () => {} }) {
   const phone = clean(customer.phone, 30);
   const email = clean(customer.email, 120);
   const notes = clean(customer.notes, 200);
+  const address = clean(customer.address, 160);
+  const date = clean(customer.date, 10);
+  const time = clean(customer.time, 30);
   if (!name || !phone) {
     return json({ error: "Please fill in your name and phone." }, 400);
   }
+  if (!address || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !time) {
+    return json({ error: "Please fill in the drop-off address, date and time." }, 400);
+  }
+  const dropoff = `DROP-OFF ${date} ${time} @ ${address}`;
 
-  // Everything you need for the pickup, visible on the payment in Square
+  // Everything you need for the drop-off, visible on the payment in Square
   const note = [
-    "PICKUP",
+    dropoff,
     lines.join(", "),
     `${name} ${phone}`,
     notes && `Notes: ${notes}`,
@@ -179,7 +186,7 @@ export async function onRequestPost({ request, env, waitUntil = () => {} }) {
       .map(id => `${ITEMS[id].name}: ${stockLeft[id] > 0 ? `${stockLeft[id]} left` : "SOLD OUT"}`) : [];
     waitUntil(notifyOwner(env, {
       title: `New WurstWerk order $${(total / 100).toFixed(2)}`,
-      message: [lines.join("\n"), `${name} · ${phone}`, notes && `Notes: ${notes}`, reference,
+      message: [lines.join("\n"), dropoff, `${name} · ${phone}`, notes && `Notes: ${notes}`, reference,
         stockLines.length && `\nStock:\n${stockLines.join("\n")}`].filter(Boolean).join("\n"),
     }));
 

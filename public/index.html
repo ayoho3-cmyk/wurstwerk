@@ -111,6 +111,7 @@
   .cart input, .cart select, .cart textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1.5px solid #cbb994; background: #fffaf0; font: 15px "Work Sans", sans-serif; color: var(--ink); }
   .cart input:focus, .cart select:focus, .cart textarea:focus { outline: 2px solid var(--red); outline-offset: 1px; }
   .cart textarea { resize: vertical; min-height: 60px; }
+  .cart .dropoff-h { font-family: "Bebas Neue"; font-size: 26px; letter-spacing: .05em; color: var(--red); margin: 18px 0 0; padding-top: 12px; border-top: 1px solid rgba(18,17,16,.2); }
   .cart .btn { width: 100%; justify-content: center; margin-top: 16px; }
   .cart .fine { font-size: 12.5px; color: #6e6352; margin: 10px 0 0; }
   .toast { display: none; margin-top: 12px; padding: 12px; border-radius: 10px; background: #e7f3e2; color: #1d4a14; font-size: 14px; }
@@ -218,14 +219,27 @@
             <input id="f-phone" name="phone" type="tel" required autocomplete="tel">
             <label for="f-email">Email</label>
             <input id="f-email" name="email" type="email" autocomplete="email">
+            <h4 class="dropoff-h">Schedule Drop-off</h4>
+            <label for="f-address">Drop-off address</label>
+            <input id="f-address" name="address" required autocomplete="street-address" placeholder="Street, unit, Austin TX ZIP">
+            <label for="f-date">Date</label>
+            <input id="f-date" name="date" type="date" required>
+            <label for="f-time">Time window</label>
+            <select id="f-time" name="time" required>
+              <option value="">Choose a time…</option>
+              <option>11 AM – 1 PM</option>
+              <option>1 PM – 3 PM</option>
+              <option>3 PM – 5 PM</option>
+              <option>5 PM – 7 PM</option>
+            </select>
             <label for="f-notes">Notes</label>
-            <textarea id="f-notes" name="notes" placeholder="Allergies, extra rotkohl, etc."></textarea>
+            <textarea id="f-notes" name="notes" placeholder="Allergies, gate code, leave-at-door instructions, etc."></textarea>
             <div id="pay-block" hidden>
               <label>Card</label>
               <div id="card-container"></div>
             </div>
             <button class="btn" id="submit-btn" type="submit" disabled>Send Order</button>
-            <p class="fine" id="fine">Pay at pickup. Orders are confirmed once we reply.</p>
+            <p class="fine" id="fine">Pay at drop-off. Orders are confirmed once we reply.</p>
             <div class="toast" id="toast" role="status"></div>
           </form>
         </aside>
@@ -416,6 +430,19 @@ async function setupPayments() {
   }
 }
 
+// "Friday, Dec 26, 1 PM – 3 PM" from the drop-off fields
+function dropoffWhen(f) {
+  const [y, m, d] = String(f.get("date") || "").split("-").map(Number);
+  const day = y ? new Date(y, m - 1, d).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }) : "";
+  return [day, f.get("time")].filter(Boolean).join(", ");
+}
+
+// Earliest drop-off date is tomorrow
+(() => {
+  const t = new Date(); t.setDate(t.getDate() + 1);
+  $("f-date").min = [t.getFullYear(), String(t.getMonth() + 1).padStart(2, "0"), String(t.getDate()).padStart(2, "0")].join("-");
+})();
+
 function orderLines() {
   return allItems.filter(i => cart[i.id]).map(i => `${cart[i.id]} x ${i.name} — ${money(cart[i.id] * i.price)}`);
 }
@@ -426,9 +453,9 @@ function sendByEmail(f, total) {
     ...orderLines(), "",
     `Subtotal: ${money(totals().sub / 100)}`, `Tax (${TAX_RATE}%): ${money(totals().tax / 100)}`, `TOTAL: ${money(total)}`, "",
     `Name: ${f.get("name")}`, `Phone: ${f.get("phone")}`, `Email: ${f.get("email") || "-"}`,
-    `Pickup: ${pickupWhere() || "to be arranged"}`, `Notes: ${f.get("notes") || "-"}`
+    `Drop-off: ${dropoffWhen(f)}`, `Address: ${f.get("address")}`, `Notes: ${f.get("notes") || "-"}`
   ].join("\n");
-  const subject = `Pickup order — ${f.get("name")}`;
+  const subject = `Drop-off order — ${f.get("name")}`;
   location.href = `mailto:${CONFIG.orderEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   toast("Your email app should open with your order — hit send and we'll confirm shortly. Thank you!");
 }
@@ -448,7 +475,7 @@ async function payWithCard(form, f) {
         sourceId: tok.token,
         idempotencyKey: crypto.randomUUID(),
         items: { ...cart },
-        customer: Object.fromEntries(["name", "phone", "email", "notes"].map(k => [k, f.get(k) || ""])),
+        customer: Object.fromEntries(["name", "phone", "email", "notes", "address", "date", "time"].map(k => [k, f.get(k) || ""])),
       }),
     });
     const data = await res.json().catch(() => ({}));
@@ -461,7 +488,7 @@ async function payWithCard(form, f) {
       <div class="done">
         <h4>Order placed — thank you!</h4>
         <p>Paid ${money(data.total / 100)} (incl. ${money((data.tax || 0) / 100)} tax) · Order ${data.reference}</p>
-        <p>${pickupWhere() ? `Pick it up at <strong>${pickupWhere()}</strong>.` : "We'll contact you to arrange pickup."}</p>
+        <p>Drop-off: <strong>${dropoffWhen(f)}</strong> at ${f.get("address").replace(/[<>&]/g, "")}.</p>
         ${data.receiptUrl ? `<p><a href="${data.receiptUrl}" target="_blank" rel="noopener">View your receipt</a></p>` : ""}
       </div>`;
     $("cart-list").innerHTML = lines;
