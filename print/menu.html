@@ -53,6 +53,13 @@
   .item p { margin: 0.03in 0 0; color: var(--muted); font-size: 12pt; line-height: 1.4; }
   .item p.allergen { margin-top: 0.01in; font-size: 9.5pt; font-style: italic; opacity: .85; }
 
+  .reheat {
+    width: 100%; margin-top: 0.2in; padding: 0.12in 0.2in; border-radius: 0.12in;
+    border: 0.75pt solid rgba(185,143,85,.55); background: rgba(28,26,24,.7);
+    font-size: 12pt; line-height: 1.45; color: var(--cream);
+  }
+  .reheat strong { font: 17pt/1 "Bebas Neue", sans-serif; letter-spacing: .12em; color: var(--brass); margin-right: 0.1in; }
+
   .order {
     margin-top: auto; width: 100%;
     display: grid; grid-template-columns: 1.9in 1fr; gap: 0.3in; align-items: center;
@@ -95,6 +102,8 @@
       <p class="allergen">* Contains dairy</p>
     </div>
   </section>
+
+  <div class="reheat"><strong>Reheating</strong> Thaw overnight in the refrigerator. Pan-sear or grill over medium heat for 8–10 minutes, turning, until hot throughout (165°F).</div>
 
   <section class="order">
     <div class="qr"><img src="qr-order.png" alt="QR code to order at wurstwerk.party"></div>
