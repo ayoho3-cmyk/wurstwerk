@@ -2,20 +2,20 @@
   "taxRate": 8.25,
   "categories": [
     {
-      "cat": "Sausages",
+      "cat": "",
       "items": [
         {
           "id": "brat",
           "name": "Classic Bratwurst",
           "price": 10,
-          "desc": "Berkshire pork bratwurst, poppyseed bun, rotkohl, spicy mustard.",
+          "desc": "Berkshire pork, white pepper, mace.",
           "allergens": "Contains dairy and eggs"
         },
         {
           "id": "curry",
           "name": "Currywurst",
           "price": 12,
-          "desc": "Berkshire pork currywurst, poppyseed bun, curry ketchup, pepper relish.",
+          "desc": "Berkshire pork, curry, turmeric, garam masala.",
           "allergens": "Contains dairy"
         }
       ]

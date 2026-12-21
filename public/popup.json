@@ -1,8 +1,8 @@
 {
-  "show": true,
-  "date": "Sunday, Dec 6",
-  "hours": "5 PM – 7 PM",
-  "place": "Honeymoon Spirit Lounge",
-  "address": "624 W. 34th St, Austin, TX",
+  "show": false,
+  "date": "",
+  "hours": "",
+  "place": "",
+  "address": "",
   "note": ""
 }
