@@ -6,29 +6,17 @@
       "items": [
         {
           "id": "brat",
-          "name": "Classic Bratwurst",
-          "price": 10,
+          "name": "Classic Bratwurst, 4-Pack",
+          "price": 20,
           "desc": "Berkshire pork, white pepper, mace.",
           "allergens": "Contains dairy and eggs"
         },
         {
           "id": "curry",
-          "name": "Currywurst",
-          "price": 12,
+          "name": "Currywurst, 4-Pack",
+          "price": 20,
           "desc": "Berkshire pork, curry, turmeric, garam masala.",
           "allergens": "Contains dairy"
-        }
-      ]
-    },
-    {
-      "cat": "Sides",
-      "items": [
-        {
-          "id": "kart",
-          "name": "German Potato Salad",
-          "price": 4,
-          "desc": "Crispy potatoes, bacon mustard vinaigrette, chives.",
-          "allergens": "Contains shallot and garlic"
         }
       ]
     }
